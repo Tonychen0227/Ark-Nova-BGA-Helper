@@ -1,4 +1,6 @@
 export function extractCardIcons(cardElement) {
+    console.log(cardElement);
+    
     const topRightDiv = cardElement.querySelector('.ark-card-top-right');
     if (!topRightDiv) return [];
   

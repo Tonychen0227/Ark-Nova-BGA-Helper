@@ -8,7 +8,8 @@
             "js": ["dist/bundledContent.js"],
             "matches": [
                 "https://boardgamearena.com/*/arknova?table=*",
-                "https://boardgamearena.com/*/arknovamw?table=*"
+                "https://boardgamearena.com/*/arknovamw?table=*",
+                "https://boardgamearena.com/archive/replay*"
             ],
             "css": ["scripts/styles.css"]
         }

@@ -2,6 +2,7 @@ import { debounce } from './utils';
 import { parseConservationProjects } from './conservationProjectParser';
 import { parseSponsorIcons } from './sponsorIconParser';
 import { extractCardIcons } from './cardIconExtractor';
+import { getCardEloDelta } from './eloDataParser';
 
 function matchCardToProjects(cardElement, conservationProjects) {
     const cardIcons = extractCardIcons(cardElement); // Deduplicated icons from the card
@@ -42,20 +43,19 @@ function tagCardsWithMatchingIcons(projects, sponsorIcons) {
             const matchingSponsorIcons = matchCardToSponsorIcons(card, sponsorIcons)
 
             const matchingIcons = [...matchingProjects, ...matchingSponsorIcons];
-            tagCardWithMatchingIcons(card, matchingIcons);
+
+            const cardTitle = card.querySelector('.ark-card-title')?.textContent?.trim() || 'Unknown Card';
+            const eloDelta = getCardEloDelta(cardTitle);
+            console.log(`Card: ${cardTitle} with ELO Delta ${eloDelta ? `${eloDelta}` : ' (No Elo data)'}`);
+            tagCardWithMatchingIcons(card, matchingIcons, eloDelta);
         });
     });
 }
 
-function tagCardWithMatchingIcons(cardElement, projects) {
+function tagCardWithMatchingIcons(cardElement, projects, eloDelta) {
     let tagContainer = cardElement.querySelector('.tag-container');
     if (tagContainer) {
         tagContainer.remove();
-    }
-
-    if (!projects.length) {
-        removeCardOverlay(cardElement);
-        return;
     }
 
     addCardOverlay(cardElement);
@@ -80,6 +80,10 @@ function tagCardWithMatchingIcons(cardElement, projects) {
         tagContainer.appendChild(badge);
     });
 
+    if (eloDelta !== undefined) {
+        const eloBadge = createEloDeltaElement(eloDelta);
+        tagContainer.appendChild(eloBadge);
+    }
 }
 
 const projectTypeColors = {
@@ -102,6 +106,31 @@ function createProjectTagElement(tagText, projectType) {
     badge.style.padding = '5px 10px';
     badge.style.marginBottom = '4px';
     badge.style.fontSize = '14px';
+    badge.style.fontWeight = 'bold';
+    badge.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.2)';
+    badge.style.pointerEvents = 'none';
+    return badge;
+}
+
+function createEloDeltaElement(eloDelta) {
+    let color = '#9E9E9E'; // Default gray
+    if (eloDelta > 0) {
+        color = '#4CAF50'; // Green for positive
+    } else if (eloDelta < 0) {
+        color = '#FF0000'; // Red for negative
+    } else {
+        color = '#9E9E9E'; // Gray for zero
+    }
+
+    const badge = document.createElement('div');
+    badge.textContent = `${eloDelta > 0 ? '+' : ''}${eloDelta}`;
+    badge.className = 'tag-container-card-elo';
+    badge.style.backgroundColor = color;
+    badge.style.color = 'white';
+    badge.style.borderRadius = '12px';
+    badge.style.padding = '5px 10px';
+    badge.style.marginBottom = '4px';
+    badge.style.fontSize = '10px';
     badge.style.fontWeight = 'bold';
     badge.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.2)';
     badge.style.pointerEvents = 'none';

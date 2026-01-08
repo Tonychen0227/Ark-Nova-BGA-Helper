@@ -15,6 +15,8 @@ function onStart() {
 
   setTimeout(() => {
     updatePlayerNames();
+
+    console.log("Hello world2!");
     updateCardTags();
 
     observeLogChanges();
